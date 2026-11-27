@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Stella Summer Reflection</title>
+<title>Stella Reflection</title>
 <style>
   @font-face {
     font-family: 'Tofth Grotesk Mono';
@@ -399,11 +399,12 @@
 
         <div id="intro">
           <p class="body-copy" id="modalTitle">
-            Stella Summer Reflection<br/><br/>
-            Hello, we missed you! Pilatus is asking how you are?<br/><br/>
-            We're gearing up for Stella's 2027 and the launch of our first programs. As we prepare we want to make sure we integrate your thoughts and reflections into these future plans.<br/><br/>
-            This is a little form to catch the lingering memories and desires that were developed at Stella this summer and the months that have followed. We will read every single one and they can be anonymous if you'd prefer. We will also be consolidating pictures, gossip, essays and a few of Ada's tasty recipes into an upcoming publication, if you would like your submission (or anything else) to be included let us know in the form or message us before 23rd December.<br/><br/>
-            Much love, SM
+            Stella Reflection<br/><br/>
+            Hello, we missed you!<br/>
+            Pilatus is asking how you are?<br/><br/>
+            We're gearing up for Stella's 2027 and the launch of our first programs and we would love to integrate your thoughts and reflections into these future plans.<br/><br/>
+            This is a little form to catch the lingering memories and desires that were developed at Stella and in the months that have followed. This can be in whatever format you desire, text, voice notes, images, spreadsheets, we will read every single one. If you would also like to talk anything through in more detail then let us know. Responses can be anonymous if you'd prefer.<br/><br/>
+            In addition to general preparation, we will also be consolidating pictures, gossip, essays and a few of Ada's tasty recipes into an upcoming publication. If you would like your submission (or anything else) to be included in this please indicate this in the form or message us before December 23rd.
           </p>
 
           <div class="toggle" role="group" aria-label="How to send">
@@ -423,9 +424,9 @@
             </div>
 
             <label class="drop" id="drop" for="media">
-              <span>add voice notes, images or PDFs</span>
+              <span>add voice notes, images, PDFs or spreadsheets</span>
               <small>up to 10 files, 10 MB each</small>
-              <input type="file" id="media" accept="audio/*,image/*,application/pdf,.pdf,.m4a" multiple />
+              <input type="file" id="media" accept="audio/*,image/*,application/pdf,.pdf,.m4a,.xlsx,.xls,.csv,.numbers,.ods" multiple />
             </label>
             <ul class="files" id="list"></ul>
 
@@ -446,7 +447,7 @@
             <div class="form-row named">
               <input id="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email" />
             </div>
-            <label class="check named" for="news"><input type="checkbox" id="news" checked /> <span>Send me occasional news from Stella</span></label>
+            <label class="check named" for="news"><input type="checkbox" id="news" checked /> <span>Sign me up for Stella mailing list</span></label>
 
             <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input type="text" id="website" tabindex="-1" autocomplete="off" /></div>
           </fieldset>
@@ -551,8 +552,8 @@
   function add(files) {
     say('');
     Array.prototype.forEach.call(files, function(f) {
-      var ok = /^(audio|image)\//.test(f.type) || f.type === 'application/pdf' || /\.(pdf|m4a|heic)$/i.test(f.name);
-      if (!ok) return say(f.name + " isn't a voice note, image or PDF.");
+      var ok = /^(audio|image)\//.test(f.type) || f.type === 'application/pdf' || /\.(pdf|m4a|heic|xlsx|xls|csv|numbers|ods)$/i.test(f.name);
+      if (!ok) return say(f.name + " isn't a voice note, image, PDF or spreadsheet.");
       if (f.size > MAX_MB * 1048576) return say(f.name + ' is larger than ' + MAX_MB + ' MB.');
       if (picked.some(function(p) { return p.name === f.name && p.size === f.size; })) return;
       if (picked.length >= MAX_FILES) return say('Up to ' + MAX_FILES + ' files at a time.');
@@ -602,7 +603,7 @@
   $('form').addEventListener('submit', function(e) {
     e.preventDefault();
     var recipeNote = recipe ? $('recipeNote').value : '';
-    if (!$('words').value.trim() && !picked.length && !recipeNote.trim()) return say('Add some words, a voice note, an image or a PDF first.');
+    if (!$('words').value.trim() && !picked.length && !recipeNote.trim()) return say('Add some words or a file first.');
     var email = anonymous ? '' : $('email').value.trim();
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("That email address doesn't look right.");
     var total = picked.reduce(function(n, f) { return n + f.size; }, 0);
