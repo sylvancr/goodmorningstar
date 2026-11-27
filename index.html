@@ -487,8 +487,9 @@
         </form>
 
         <div class="success" id="success" hidden aria-live="polite">
-          <p>Thank you. Your reflection is with us now.</p>
-          <p class="muted" id="thanksMail" hidden></p>
+          <p><span id="hello">Hello,</span><br/>
+          We've received your Stella reflection. Thank you for taking the time! We'll be in touch soon.</p>
+          <p style="margin-top: 16px">Warm wishes from the cold lake,<br/>Stella</p>
           <button type="button" class="again" id="again">Send another →</button>
         </div>
       </div>
@@ -647,10 +648,10 @@
     $('status').textContent = text || '';
   }
 
-  function done(email) {
+  function done(name) {
+    var first = (name || '').trim().split(/\s+/)[0];
+    $('hello').textContent = first ? 'Hello ' + first + ',' : 'Hello,';
     $('form').hidden = true; $('intro').hidden = true;
-    $('thanksMail').hidden = !email;
-    if (email) $('thanksMail').textContent = "We've sent a note to " + email + '.';
     $('success').hidden = false;
     modalWrap.scrollTop = 0;
   }
@@ -699,7 +700,7 @@
         website: $('website').value, fileIds: ids
       });
     }).then(function(res) {
-      done(res.thanked ? email : '');
+      done(who.name);
     }).catch(function(err) {
       busy(false);
       say((err && err.message ? err.message : 'Something went wrong.') + ' Please try again, or email info@stella.earth.');
