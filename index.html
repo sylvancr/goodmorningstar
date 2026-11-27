@@ -126,8 +126,11 @@
     align-items: safe center;
     justify-content: center;
     padding: 24px;
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     pointer-events: none;
   }
   .modal-wrap.open { pointer-events: auto; }
@@ -159,7 +162,7 @@
     --b: 0px;
     backdrop-filter: blur(var(--b));
     -webkit-backdrop-filter: blur(var(--b));
-    transition: --b 0.9s ease;
+    transition: --b 0.9s ease, background 0.9s ease;
     pointer-events: none;
     -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%,
       #000 0%,
@@ -178,6 +181,7 @@
   }
   .modal.open .modal-blur {
     --b: 26px;
+    background: rgba(0,0,0,0.22);
   }
 
   .modal-content {
@@ -335,21 +339,21 @@
     margin-top: 28px;
   }
   .submit-row button {
-    background: transparent;
-    color: #fff;
-    border: none;
-    padding: 0;
+    background: #fff;
+    color: #000;
+    border: 1px solid #fff;
+    padding: 15px 26px;
     font-family: 'Tofth Grotesk Mono', monospace;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     font-weight: 700;
+    text-shadow: none;
     cursor: pointer;
-    transition: opacity 0.25s;
+    transition: background 0.25s, color 0.25s;
     white-space: nowrap;
-    opacity: 0.9;
   }
-  .submit-row button:hover { opacity: 1; }
+  @media (hover: hover) { .submit-row button:hover { background: transparent; color: #fff; } }
   .submit-row button:disabled { opacity: 0.5; cursor: progress; }
   .status { font-size: 11px; color: rgba(255,255,255,0.6); }
 
@@ -369,10 +373,26 @@
 
   /* ============ MOBILE ============ */
   @media (max-width: 600px) {
+    .modal-wrap { padding: 0 8px; align-items: flex-start; }
     .modal { max-width: 100%; }
-    .modal-content { padding: 50px 30px 50px; }
-    .modal-blur { inset: -90px -90px; }
+    .modal-content { padding: 64px 18px 56px; }
+    .modal-blur { inset: -40px -8px; }
+    .modal-close { top: 18px; right: 6px; width: 44px; height: 44px; font-size: 22px; }
     .body-copy { font-size: 13px; }
+    /* 16px stops iPhones zooming in (and the page drifting sideways) when a field is tapped */
+    .form-row input, .form-row textarea, .form-row select { font-size: 16px; }
+    .form-row textarea { min-height: 8.5em; }
+    .form-label { color: rgba(255,255,255,0.8); }
+    .toggle button { opacity: 0.6; }
+    .toggle { gap: 26px; }
+    .toggle button { padding: 10px 0 6px; font-size: 11px; }
+    .drop { padding: 18px 0; }
+    .files button { padding: 6px 0 6px 12px; }
+    .check { font-size: 13px; padding: 6px 0; }
+    .check input { width: 18px; height: 18px; }
+    .submit-row { flex-direction: column-reverse; align-items: stretch; gap: 12px; margin-top: 32px; }
+    .submit-row button { width: 100%; padding: 18px; font-size: 12px; }
+    .status { text-align: center; }
   }
 </style>
 </head>
@@ -402,7 +422,7 @@
             Stella Reflection<br/><br/>
             Hello, we missed you!<br/>
             Pilatus is asking how you are?<br/><br/>
-            We're gearing up for Stella's 2027 and the launch of our first programs and we would love to integrate your thoughts and reflections into these future plans.<br/><br/>
+            We're gearing up for Stella's 2027 and the launch of our first programs. We would love to integrate your thoughts and reflections into these future plans.<br/><br/>
             This is a little form to catch the lingering memories and desires that were developed at Stella and in the months that have followed. This can be in whatever format you desire, text, voice notes, images, spreadsheets, we will read every single one. If you would also like to talk anything through in more detail then let us know. Responses can be anonymous if you'd prefer.<br/><br/>
             In addition to general preparation, we will also be consolidating pictures, gossip, essays and a few of Ada's tasty recipes into an upcoming publication. If you would like your submission (or anything else) to be included in this please indicate this in the form or message us before December 23rd.
           </p>
