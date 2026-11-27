@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <title>Stella Reflection</title>
 <style>
   @font-face {
@@ -298,20 +298,23 @@
     color: rgba(255,255,255,0.6);
   }
 
-  /* File picker */
+  /* File picker: an outlined button, quieter than Send */
   .drop {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 14px 0;
-    border-bottom: 1px dashed rgba(255,255,255,0.35);
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    margin-top: 22px;
+    padding: 12px 20px;
+    border: 1px solid rgba(255,255,255,0.7);
     cursor: pointer;
-    font-size: 13px;
-    transition: border-color 0.25s ease;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: background 0.25s, border-color 0.25s;
   }
-  .drop:hover, .drop.over, .drop:focus-within { border-bottom-color: rgba(255,255,255,0.9); }
-  .drop small { font-size: 11px; color: rgba(255,255,255,0.5); white-space: nowrap; }
+  .drop:hover, .drop.over, .drop:focus-within { border-color: #fff; background: rgba(255,255,255,0.1); }
   .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .drop-help { margin-top: 8px; font-size: 11px; color: rgba(255,255,255,0.6); line-height: 1.5; }
   .files { list-style: none; font-size: 12px; display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
   .files:empty { display: none; }
   .files li { display: flex; justify-content: space-between; gap: 12px; }
@@ -378,15 +381,15 @@
     .modal-content { padding: 64px 18px 56px; }
     .modal-blur { inset: -40px -8px; }
     .modal-close { top: 18px; right: 6px; width: 44px; height: 44px; font-size: 22px; }
-    .body-copy { font-size: 13px; }
-    /* 16px stops iPhones zooming in (and the page drifting sideways) when a field is tapped */
-    .form-row input, .form-row textarea, .form-row select { font-size: 16px; }
+    /* Intro and fields share one size; maximum-scale in the viewport stops iPhones zooming on tap */
+    .body-copy, .success { font-size: 15px; }
+    .form-row input, .form-row textarea, .form-row select { font-size: 15px; }
     .form-row textarea { min-height: 8.5em; }
     .form-label { color: rgba(255,255,255,0.8); }
     .toggle button { opacity: 0.6; }
     .toggle { gap: 26px; }
     .toggle button { padding: 10px 0 6px; font-size: 11px; }
-    .drop { padding: 18px 0; }
+    .drop { padding: 15px 22px; }
     .files button { padding: 6px 0 6px 12px; }
     .check { font-size: 13px; padding: 6px 0; }
     .check input { width: 18px; height: 18px; }
@@ -444,10 +447,10 @@
             </div>
 
             <label class="drop" id="drop" for="media">
-              <span>add voice notes, images, PDFs or spreadsheets</span>
-              <small>up to 10 files, 10 MB each</small>
+              Upload attachment
               <input type="file" id="media" accept="audio/*,image/*,application/pdf,.pdf,.m4a,.xlsx,.xls,.csv,.numbers,.ods" multiple />
             </label>
+            <p class="drop-help">Voice notes, images, PDFs or spreadsheets. Any size, as many as you like.</p>
             <ul class="files" id="list"></ul>
 
             <span class="form-label" id="recipeLabel">Do you want to include this or anything else in the publication?</span>
@@ -464,10 +467,10 @@
               <select id="share"></select>
             </div>
 
-            <div class="form-row named">
+            <label class="check named" for="news"><input type="checkbox" id="news" /> <span>Sign me up for Stella mailing list</span></label>
+            <div class="form-row named" id="emailRow">
               <input id="email" type="email" placeholder="your email" autocomplete="email" aria-label="Your email" />
             </div>
-            <label class="check named" for="news"><input type="checkbox" id="news" checked /> <span>Sign me up for Stella mailing list</span></label>
 
             <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input type="text" id="website" tabindex="-1" autocomplete="off" /></div>
           </fieldset>
@@ -492,7 +495,6 @@
 <script>
   // Stella Summer Reflection web app (Google Apps Script). Saves to Drive + Sheet and sends the thank-you email.
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbx_3Ljs4WokkZ_ww3CIJKb0_TQrgVDqwJ9jdoSSjRYrndXLWWDyaNtjainZ1OQ2fg4L/exec';
-  var MAX_MB = 10, MAX_FILES = 10, MAX_TOTAL_MB = 30;
   var SHARE = {
     named: ['Yes, with my name', 'Yes, without my name', 'No, just for you'],
     anon: ['Yes', 'No, just for you']
@@ -532,6 +534,7 @@
     $('tNamed').setAttribute('aria-pressed', String(!anon));
     $('tAnon').setAttribute('aria-pressed', String(anon));
     document.querySelectorAll('.named').forEach(function(el) { el.hidden = anon; });
+    showEmail();
     var sel = $('share'), keep = sel.value;
     sel.textContent = '';
     SHARE[anon ? 'anon' : 'named'].forEach(function(o) {
@@ -541,6 +544,15 @@
   }
   $('tNamed').addEventListener('click', function() { setMode(false); });
   $('tAnon').addEventListener('click', function() { setMode(true); });
+
+  // Email only for people joining the mailing list
+  function showEmail() {
+    $('emailRow').hidden = anonymous || !$('news').checked;
+  }
+  $('news').addEventListener('change', function() {
+    showEmail();
+    if ($('news').checked) $('email').focus();
+  });
 
   // Recipe book
   var recipe = false;
@@ -574,9 +586,8 @@
     Array.prototype.forEach.call(files, function(f) {
       var ok = /^(audio|image)\//.test(f.type) || f.type === 'application/pdf' || /\.(pdf|m4a|heic|xlsx|xls|csv|numbers|ods)$/i.test(f.name);
       if (!ok) return say(f.name + " isn't a voice note, image, PDF or spreadsheet.");
-      if (f.size > MAX_MB * 1048576) return say(f.name + ' is larger than ' + MAX_MB + ' MB.');
+      if (!f.size) return say(f.name + ' looks empty.');
       if (picked.some(function(p) { return p.name === f.name && p.size === f.size; })) return;
-      if (picked.length >= MAX_FILES) return say('Up to ' + MAX_FILES + ' files at a time.');
       picked.push(f);
     });
     render();
@@ -587,15 +598,45 @@
   ['dragleave', 'drop'].forEach(function(t) { drop.addEventListener(t, function(e) { e.preventDefault(); drop.classList.remove('over'); }); });
   drop.addEventListener('drop', function(e) { if (e.dataTransfer) add(e.dataTransfer.files); });
 
-  function read(file) {
-    return new Promise(function(resolve, reject) {
-      var r = new FileReader();
-      r.onload = function() {
-        var type = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : /\.m4a$/i.test(file.name) ? 'audio/mp4' : 'application/octet-stream');
-        resolve({ name: file.name, type: type, data: String(r.result).split(',')[1] || '' });
-      };
-      r.onerror = function() { reject(new Error("Couldn't read " + file.name + '.')); };
-      r.readAsDataURL(file);
+  function post(body) {
+    return fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    }).then(function(r) { return r.json(); }).then(function(res) {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : 'Something went wrong.');
+      return res;
+    });
+  }
+
+  function typeOf(file) {
+    if (file.type) return file.type;
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    return { pdf: 'application/pdf', m4a: 'audio/mp4', heic: 'image/heic', csv: 'text/csv',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
+      ods: 'application/vnd.oasis.opendocument.spreadsheet', numbers: 'application/x-iwork-numbers-sffnumbers' }[ext] || 'application/octet-stream';
+  }
+
+  // Each file goes straight to the Drive folder (any size) through a one-off upload link
+  function upload(file, i, n, who) {
+    return post({ action: 'startUpload', fileName: file.name, type: typeOf(file), size: file.size,
+      anonymous: who.anonymous, name: who.name, origin: location.origin }).then(function(res) {
+      return new Promise(function(resolve, reject) {
+        var x = new XMLHttpRequest();
+        x.open('PUT', res.uploadUrl);
+        x.setRequestHeader('Content-Type', typeOf(file));
+        x.upload.onprogress = function(e) {
+          if (e.lengthComputable) $('status').textContent = 'Uploading ' + (n > 1 ? (i + 1) + ' of ' + n + ' ' : '') + '· ' + Math.round(e.loaded / e.total * 100) + '%';
+        };
+        x.onload = function() {
+          var id = null;
+          try { id = JSON.parse(x.responseText).id; } catch (err) {}
+          if (x.status >= 200 && x.status < 300 && id) resolve(id);
+          else reject(new Error("Couldn't upload " + file.name + '.'));
+        };
+        x.onerror = function() { reject(new Error("Couldn't upload " + file.name + '. Check your connection.')); };
+        x.send(file);
+      });
     });
   }
 
@@ -619,34 +660,32 @@
     busy(false); $('words').focus();
   });
 
-  // Submit: plain-text JSON POST (no CORS preflight) to the Apps Script doPost
+  // Submit: upload files one by one, then send the reflection (plain-text JSON, no CORS preflight)
   $('form').addEventListener('submit', function(e) {
     e.preventDefault();
     var recipeNote = recipe ? $('recipeNote').value : '';
     if (!$('words').value.trim() && !picked.length && !recipeNote.trim()) return say('Add some words or a file first.');
-    var email = anonymous ? '' : $('email').value.trim();
+    var news = !anonymous && $('news').checked;
+    var email = news ? $('email').value.trim() : '';
+    if (news && !email) { $('email').focus(); return say('Add your email to join the mailing list, or untick it.'); }
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("That email address doesn't look right.");
-    var total = picked.reduce(function(n, f) { return n + f.size; }, 0);
-    if (total > MAX_TOTAL_MB * 1048576) return say('Please keep files under ' + MAX_TOTAL_MB + ' MB in total, or send them in two goes.');
     say('');
-    busy(true, picked.length ? 'Uploading ' + picked.length + (picked.length === 1 ? ' file' : ' files') + '…' : '');
+    busy(true, picked.length ? 'Uploading…' : '');
+    var who = { anonymous: anonymous, name: anonymous ? '' : $('name').value };
+    var files = picked.slice(), ids = [];
 
-    Promise.all(picked.map(read)).then(function(encoded) {
-      var payload = {
+    files.reduce(function(chain, f, i) {
+      return chain.then(function() { return upload(f, i, files.length, who).then(function(id) { ids.push(id); }); });
+    }, Promise.resolve()).then(function() {
+      $('status').textContent = '';
+      return post({
         anonymous: anonymous,
-        name: anonymous ? '' : $('name').value, email: email,
-        news: !anonymous && $('news').checked,
+        name: who.name, email: email, news: news,
         words: $('words').value, share: $('share').value,
         recipe: recipe, recipeNote: recipeNote,
-        website: $('website').value, files: encoded
-      };
-      return fetch(GAS_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).then(function(r) { return r.json(); });
+        website: $('website').value, fileIds: ids
+      });
     }).then(function(res) {
-      if (!res || !res.ok) throw new Error(res && res.error ? res.error : 'Something went wrong.');
       done(res.thanked ? email : '');
     }).catch(function(err) {
       busy(false);
