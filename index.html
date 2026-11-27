@@ -618,16 +618,14 @@
   }
 
   // Each file goes straight to the Drive folder (any size) through a one-off upload link
-  function upload(file, i, n, who) {
+  function upload(file, who, onProgress) {
     return post({ action: 'startUpload', fileName: file.name, type: typeOf(file), size: file.size,
       anonymous: who.anonymous, name: who.name, origin: location.origin }).then(function(res) {
       return new Promise(function(resolve, reject) {
         var x = new XMLHttpRequest();
         x.open('PUT', res.uploadUrl);
         x.setRequestHeader('Content-Type', typeOf(file));
-        x.upload.onprogress = function(e) {
-          if (e.lengthComputable) $('status').textContent = 'Uploading ' + (n > 1 ? (i + 1) + ' of ' + n + ' ' : '') + '· ' + Math.round(e.loaded / e.total * 100) + '%';
-        };
+        x.upload.onprogress = function(e) { if (e.lengthComputable) onProgress(e.loaded); };
         x.onload = function() {
           var id = null;
           try { id = JSON.parse(x.responseText).id; } catch (err) {}
@@ -672,11 +670,23 @@
     say('');
     busy(true, picked.length ? 'Uploading…' : '');
     var who = { anonymous: anonymous, name: anonymous ? '' : $('name').value };
-    var files = picked.slice(), ids = [];
+    var files = picked.slice(), ids = [], sent = files.map(function() { return 0; });
+    var total = files.reduce(function(n, f) { return n + f.size; }, 0), next = 0;
+    function progress() {
+      var done = sent.reduce(function(a, b) { return a + b; }, 0);
+      $('status').textContent = 'Uploading ' + files.length + (files.length === 1 ? ' file' : ' files') + ' · ' + Math.min(99, Math.round(done / total * 100)) + '%';
+    }
+    // Three uploads at a time; files keep their order in the Sheet
+    function worker() {
+      if (next >= files.length) return Promise.resolve();
+      var i = next++;
+      return upload(files[i], who, function(loaded) { sent[i] = loaded; progress(); })
+        .then(function(id) { ids[i] = id; sent[i] = files[i].size; progress(); return worker(); });
+    }
+    var workers = [];
+    for (var w = 0; w < Math.min(3, files.length); w++) workers.push(worker());
 
-    files.reduce(function(chain, f, i) {
-      return chain.then(function() { return upload(f, i, files.length, who).then(function(id) { ids.push(id); }); });
-    }, Promise.resolve()).then(function() {
+    Promise.all(workers).then(function() {
       $('status').textContent = '';
       return post({
         anonymous: anonymous,
